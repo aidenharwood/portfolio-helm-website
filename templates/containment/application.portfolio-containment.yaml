@@ -28,7 +28,7 @@ spec:
       terminationGracePeriodSeconds: 30 # SIGTERM saves every online character before exit
       containers:
         - name: containment
-          image: ghcr.io/aidenharwood/portfolio/containment:51336066356-328 # updated by CI on every build
+          image: ghcr.io/aidenharwood/portfolio/containment:51346463185-329 # updated by CI on every build
           ports:
             - name: http
               containerPort: 7420
