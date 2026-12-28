@@ -1,4 +1,9 @@
+# Home of the public terminal at aidenharwood.uk/terminal. Every pod in here is one
+# visitor's shell, so the namespace only admits pods that meet the restricted standard.
 apiVersion: v1
 kind: Namespace
 metadata:
   name: k9s
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest

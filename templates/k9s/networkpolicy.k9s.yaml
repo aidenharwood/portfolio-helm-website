@@ -1,0 +1,21 @@
+# Visitors get a real shell, so their pods may reach the Kubernetes API and nothing else:
+# not the other services in the cluster, not the home network, not the internet.
+# A CiliumNetworkPolicy because a plain NetworkPolicy can't single out the API server.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: k9s-terminal
+  namespace: k9s
+spec:
+  endpointSelector: {}
+  ingress:
+    - {} # selects nothing, so all ingress is denied
+  egress:
+    - toEntities:
+        - kube-apiserver
+      toPorts: # without this, every port on the control-plane nodes would be open
+        - ports:
+            - port: "6443"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP

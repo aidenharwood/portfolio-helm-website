@@ -1,0 +1,12 @@
+# Caps what the public terminal can use, whatever the API does. The API allows 3 sessions
+# (TERMINAL_MAX_SESSIONS); the spare pods leave room for ones that are still terminating.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: k9s-terminal
+  namespace: k9s
+spec:
+  hard:
+    pods: "5"
+    limits.cpu: "3"
+    limits.memory: 2Gi
