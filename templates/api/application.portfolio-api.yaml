@@ -22,7 +22,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: portfolio-api
-          image: ghcr.io/aidenharwood/portfolio/api:52584555791-103
+          image: ghcr.io/aidenharwood/portfolio/api:52607565533-104
           ports:
             - containerPort: 4000
           readinessProbe:
