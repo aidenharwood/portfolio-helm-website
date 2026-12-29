@@ -2,6 +2,8 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   name: k9s-sa-clusterrole
+# What anyone using the public terminal can see. Read-only, and deliberately without
+# secrets, configmaps, logs or exec: leave those out unless the terminal stops being public.
 rules:
   - apiGroups: [""]
     resources:
@@ -11,23 +13,29 @@ rules:
         "endpoints",
         "nodes",
         "namespaces",
-        "configmaps",
         "persistentvolumeclaims",
         "persistentvolumes",
         "replicationcontrollers",
         "resourcequotas",
-        "serviceaccounts",
         "limitranges",
         "events",
-        "daemonsets",
-        "deployments",
-        "replicasets",
-        "statefulsets",
-        "jobs",
-        "cronjobs",
-        "horizontalpodautoscalers",
       ]
     verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["daemonsets", "deployments", "replicasets", "statefulsets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["batch"]
+    resources: ["jobs", "cronjobs"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["autoscaling"]
+    resources: ["horizontalpodautoscalers"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["pods", "nodes"]
+    verbs: ["get", "list"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
