@@ -55,10 +55,6 @@ spec:
               value: http://lgtm-alloy.lgtm.svc.cluster.local:4318
             - name: ARGOCD_URL
               value: "https://argocd.aidenharwood.uk"
-            # Off until the k9s-terminal network policy is confirmed to work on this cluster:
-            # a visitor's pod could still reach the internet
-            - name: K9S_ENABLED
-              value: "false"
             - name: POD_NAMESPACE
               valueFrom:
                 fieldRef:
