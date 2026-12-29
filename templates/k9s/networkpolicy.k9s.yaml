@@ -1,6 +1,31 @@
 # Visitors get a real shell, so their pods may reach the Kubernetes API and nothing else:
 # not the other services in the cluster, not the home network, not the internet.
-# A CiliumNetworkPolicy because a plain NetworkPolicy can't single out the API server.
+#
+# There are two policies because it depends on what runs the pod network. On k3s's own
+# network (flannel), k3s enforces the NetworkPolicy and Cilium policies are ignored without
+# any warning. If Cilium ever takes over the pod network it enforces both, and it needs its
+# own policy to recognise the API server.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: k9s-terminal
+  namespace: k9s
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress:
+    - to: # the API server, on whichever private address the node has
+        - ipBlock:
+            cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
+      ports:
+        - port: 6443
+          protocol: TCP
+---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
