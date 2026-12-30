@@ -65,7 +65,7 @@ games:
     tagline: Your great-aunt has left you her tarantula. Keep it well, watch what it does, and write it down.
     tags: [Simulation, Single player, Plays on phones]
     order: 5
-    image: ghcr.io/aidenharwood/portfolio/spineless:52825269389-3 # updated by CI on every build
+    image: ghcr.io/aidenharwood/portfolio/spineless:52862390119-4 # updated by CI on every build
     port: 8080
     user: 101 # the nginx image's own user
     memory:
