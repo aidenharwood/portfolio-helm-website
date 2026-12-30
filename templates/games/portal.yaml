@@ -1,0 +1,102 @@
+{{- /* The portal at gamesHost (aidenharwood/portfolio-games). Its cards come from .Values.games. */ -}}
+{{- $cards := list -}}
+{{- range $name, $game := .Values.games -}}
+{{- $cards = append $cards (dict "name" $name "title" $game.title "tagline" $game.tagline "tags" ($game.tags | default list) "order" ($game.order | default 100)) -}}
+{{- end -}}
+{{- if .Values.portal.image }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: portfolio-games
+data:
+  games.json: {{ $cards | toJson | quote }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portfolio-games
+  labels:
+    app: portfolio-games
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: portfolio-games
+  template:
+    metadata:
+      labels:
+        app: portfolio-games
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101 # the nginx image's own user
+      containers:
+        - name: portal
+          image: {{ .Values.portal.image }}
+          ports:
+            - name: http
+              containerPort: 8080
+          volumeMounts: # a whole folder, so the list updates without a restart
+            - name: games
+              mountPath: /usr/share/nginx/html/data
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+      volumes:
+        - name: games
+          configMap:
+            name: portfolio-games
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: portfolio-games
+spec:
+  selector:
+    app: portfolio-games
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: games-ingress
+  annotations:
+    traefik.ingress.kubernetes.io/service.serversscheme: http
+    traefik.ingress.kubernetes.io/router.priority: "10"
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: {{ .Values.gamesHost }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: portfolio-games
+                port:
+                  number: 80
+{{- end }}

@@ -1,0 +1,185 @@
+{{- /*
+Everything each entry of .Values.games needs: a Deployment, its volume, a Service and its
+addresses. Games are served at <gamesHost>/<name>/ with the /<name> taken off, so to the game it
+looks like the root of a site. A game's client must load its files and connect with relative
+addresses.
+*/ -}}
+{{- $host := .Values.gamesHost -}}
+{{- $namespace := .Release.Namespace -}}
+{{- range $name, $game := .Values.games }}
+{{- $app := printf "portfolio-%s" $name }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $app }}
+  labels:
+    app: {{ $app }}
+    app.kubernetes.io/part-of: {{ $name }}
+spec:
+  replicas: 1
+  strategy:
+    {{- if $game.storage }}
+    type: Recreate # never two pods on the same volume
+    {{- else }}
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    {{- end }}
+  selector:
+    matchLabels:
+      app: {{ $app }}
+  template:
+    metadata:
+      labels:
+        app: {{ $app }}
+        app.kubernetes.io/part-of: {{ $name }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: {{ $game.user | default 1000 }}
+        runAsGroup: {{ $game.user | default 1000 }}
+        fsGroup: {{ $game.user | default 1000 }}
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: {{ $name }}
+          image: {{ required (printf "games.%s.image is missing" $name) $game.image }}
+          ports:
+            - name: http
+              containerPort: {{ required (printf "games.%s.port is missing" $name) $game.port }}
+          {{- with $game.env }}
+          env:
+            {{- range $key, $value := . }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+          {{- end }}
+          {{- with $game.storage }}
+          volumeMounts:
+            - name: data
+              mountPath: {{ .path }}
+          {{- end }}
+          readinessProbe:
+            httpGet:
+              path: {{ $game.healthPath | default "/" }}
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: {{ $game.healthPath | default "/" }}
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: {{ $game.cpu | default "100m" }}
+              memory: {{ dig "memory" "request" "64Mi" $game }}
+            limits:
+              memory: {{ dig "memory" "limit" "256Mi" $game }}
+      {{- if $game.storage }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ $app }}-data
+      {{- end }}
+{{- with $game.storage }}
+---
+# local-path volumes live on one node's disk and survive pod restarts and redeploys. The storage
+# class deletes the data with the claim, so Argo CD and Helm are told never to delete the claim.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $app }}-data
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+    helm.sh/resource-policy: keep
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: {{ .size }}
+{{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $app }}
+spec:
+  selector:
+    app: {{ $app }}
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: {{ $game.port }}
+  type: ClusterIP
+---
+# /<name> without its slash would make the game's relative addresses miss, so it is added.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: game-{{ $name }}-slash
+spec:
+  redirectRegex:
+    regex: ^https?://[^/]+/{{ $name }}(\?.*)?$
+    replacement: https://{{ $host }}/{{ $name }}/${1}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: game-{{ $name }}-strip
+spec:
+  stripPrefix:
+    prefixes:
+      - /{{ $name }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: game-{{ $name }}
+  annotations:
+    traefik.ingress.kubernetes.io/service.serversscheme: http
+    traefik.ingress.kubernetes.io/router.priority: "100"
+    traefik.ingress.kubernetes.io/router.middlewares: {{ $namespace }}-game-{{ $name }}-slash@kubernetescrd,{{ $namespace }}-game-{{ $name }}-strip@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: {{ $host }}
+      http:
+        paths:
+          - path: /{{ $name }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $app }}
+                port:
+                  number: 80
+{{- with $game.hosts }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $name }}-ingress
+  annotations:
+    traefik.ingress.kubernetes.io/service.serversscheme: http
+    traefik.ingress.kubernetes.io/router.priority: "10"
+spec:
+  ingressClassName: traefik
+  rules:
+    {{- range . }}
+    - host: {{ . }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $app }}
+                port:
+                  number: 80
+    {{- end }}
+{{- end }}
+{{- end }}
