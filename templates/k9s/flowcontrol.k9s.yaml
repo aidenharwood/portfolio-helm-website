@@ -1,0 +1,44 @@
+# Gives visitors' terminals their own small share of the Kubernetes API, so that one hammering
+# it slows down only the other terminals, and never Argo CD, the kubelet or the website.
+apiVersion: flowcontrol.apiserver.k8s.io/v1
+kind: PriorityLevelConfiguration
+metadata:
+  name: k9s-terminal
+spec:
+  type: Limited
+  limited:
+    nominalConcurrencyShares: 2
+    lendablePercent: 0
+    borrowingLimitPercent: 0
+    limitResponse:
+      type: Queue
+      queuing:
+        queues: 1
+        handSize: 1
+        queueLengthLimit: 50
+---
+apiVersion: flowcontrol.apiserver.k8s.io/v1
+kind: FlowSchema
+metadata:
+  name: k9s-terminal
+spec:
+  priorityLevelConfiguration:
+    name: k9s-terminal
+  matchingPrecedence: 500 # before the built-in rule for all service accounts (9000)
+  distinguisherMethod:
+    type: ByUser
+  rules:
+    - subjects:
+        - kind: ServiceAccount
+          serviceAccount:
+            namespace: k9s
+            name: k9s-sa
+      resourceRules:
+        - apiGroups: ["*"]
+          resources: ["*"]
+          verbs: ["*"]
+          clusterScope: true
+          namespaces: ["*"]
+      nonResourceRules:
+        - nonResourceURLs: ["*"]
+          verbs: ["*"]

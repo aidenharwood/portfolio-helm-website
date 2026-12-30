@@ -25,6 +25,12 @@ spec:
           image: ghcr.io/aidenharwood/portfolio/api:52607565533-104
           ports:
             - containerPort: 4000
+          resources: # visitors' terminals pass through here: never let one starve the node
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              memory: 768Mi
           readinessProbe:
             httpGet:
               path: /health
