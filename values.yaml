@@ -2,7 +2,7 @@
 # served at games.aidenharwood.uk/<name>/. How to add one: README.md.
 gamesHost: games.aidenharwood.uk
 portal:
-  image: "ghcr.io/aidenharwood/portfolio/games-portal:52764593762-3" # set by CI in portfolio-games on every build; the portal is off until then
+  image: "ghcr.io/aidenharwood/portfolio/games-portal:52772081195-4" # set by CI in portfolio-games on every build; the portal is off until then
 games:
   # New Meridian: one Node process serving the client and the game's WebSocket (/ws). Accounts and
   # characters live in SQLite on the volume.
@@ -37,7 +37,6 @@ games:
     memory:
       request: 128Mi
       limit: 512Mi
-
 # The Cloudflare Tunnel that brings visitors in. Its credentials are in the cluster's
 # cloudflared-credentials secret, not here. Setup: README.md.
 tunnel:
