@@ -21,7 +21,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: portfolio-frontend
-          image: ghcr.io/aidenharwood/portfolio/frontend:52586595449-90
+          image: ghcr.io/aidenharwood/portfolio/frontend:52740006354-91
           ports:
             - containerPort: 3000
           readinessProbe:
