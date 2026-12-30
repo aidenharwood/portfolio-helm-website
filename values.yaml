@@ -24,3 +24,11 @@ games:
     memory:
       request: 192Mi
       limit: 1Gi
+
+# The Cloudflare Tunnel that brings visitors in. Its credentials are in the cluster's
+# cloudflared-credentials secret, not here. Setup: README.md.
+tunnel:
+  id: cf5077b1-dfe7-41af-b091-ad181a9a98a1
+  image: cloudflare/cloudflared:2026.12.2
+  domain: aidenharwood.uk
+  origin: https://traefik.kube-system.svc.cluster.local:443

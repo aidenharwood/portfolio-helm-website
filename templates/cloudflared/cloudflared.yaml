@@ -1,0 +1,88 @@
+{{- /* The Cloudflare Tunnel: carries visitors to Traefik over a connection the cluster opens itself, so nothing
+       depends on the router's port forwarding or the server's address. Setup: README.md. */ -}}
+{{- if .Values.tunnel.id }}
+{{- $config := dict
+      "tunnel" .Values.tunnel.id
+      "credentials-file" "/etc/cloudflared/credentials/credentials.json"
+      "metrics" "0.0.0.0:2000"
+      "no-autoupdate" true
+      "ingress" (list
+        (dict "hostname" .Values.tunnel.domain "service" .Values.tunnel.origin "originRequest" (dict "noTLSVerify" true))
+        (dict "hostname" (printf "*.%s" .Values.tunnel.domain) "service" .Values.tunnel.origin "originRequest" (dict "noTLSVerify" true))
+        (dict "service" "http_status:404")) | toYaml -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloudflared
+data:
+  config.yaml: |
+    {{- $config | nindent 4 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudflared
+  labels:
+    app: cloudflared
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: cloudflared
+  template:
+    metadata:
+      labels:
+        app: cloudflared
+      annotations:
+        checksum/config: {{ $config | sha256sum }} # it only reads its config on start
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532 # the cloudflared image's own user
+        runAsGroup: 65532
+        fsGroup: 65532
+      containers:
+        - name: cloudflared
+          image: {{ .Values.tunnel.image }}
+          args: [tunnel, --config, /etc/cloudflared/config/config.yaml, run]
+          ports:
+            - name: metrics
+              containerPort: 2000
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/cloudflared/config
+              readOnly: true
+            - name: credentials
+              mountPath: /etc/cloudflared/credentials
+              readOnly: true
+          readinessProbe: # passes while it is connected to Cloudflare
+            httpGet:
+              path: /ready
+              port: metrics
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: config
+          configMap:
+            name: cloudflared
+        - name: credentials
+          secret:
+            secretName: cloudflared-credentials # made by hand, never in git
+            defaultMode: 0440
+{{- end }}
