@@ -24,6 +24,20 @@ games:
     memory:
       request: 192Mi
       limit: 1Gi
+  # A co-op game: one Node process serving the client and its WebSocket (/ws). Lobbies live in memory,
+  # so a deploy ends any games in progress.
+  sitting-tenant:
+    title: Sitting Tenant
+    tagline: Empty the house before the parking runs out. The previous tenant hasn’t left, and can hear you. Bring friends and a microphone.
+    tags: [Co-op, 1 to 6 players, Voice chat]
+    order: 2
+    image: ghcr.io/aidenharwood/portfolio/sitting-tenant:52764614369-1 # updated by CI on every build
+    port: 7460
+    healthPath: /healthz
+    memory:
+      request: 128Mi
+      limit: 512Mi
+
 # The Cloudflare Tunnel that brings visitors in. Its credentials are in the cluster's
 # cloudflared-credentials secret, not here. Setup: README.md.
 tunnel:
