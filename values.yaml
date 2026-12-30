@@ -53,7 +53,7 @@ games:
     tagline: Draw your friends’ mugshots, lie about them under oath, and find out who really knows who.
     tags: [Party game, 3 to 8 players, Plays on phones]
     order: 4
-    image: ghcr.io/aidenharwood/portfolio/thick-as-thieves:52804167205-1 # updated by CI on every build
+    image: ghcr.io/aidenharwood/portfolio/thick-as-thieves:52816569701-2 # updated by CI on every build
     port: 7490
     healthPath: /healthz
     memory:
