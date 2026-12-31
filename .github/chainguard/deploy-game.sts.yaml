@@ -1,0 +1,16 @@
+# Lets the shared game pipeline commit here without a stored token. Octo STS (https://github.com/octo-sts/app)
+# checks GitHub's signed identity for the running workflow against this file, and answers with a token that only
+# works on this repository and expires within the hour.
+#
+# Every line has to match: a repository of aidenharwood's named portfolio-*, on its main branch, running
+# deploy-game.yaml from the main branch of portfolio-games. A new game needs no change here.
+issuer: https://token.actions.githubusercontent.com
+# GitHub puts the IDs in this for newer repositories (repo:aidenharwood@1979974/portfolio-games@1518033021:ref:...)
+# and leaves them out for older ones
+subject_pattern: repo:aidenharwood(@1979974)?/portfolio-[a-z0-9-]+(@[0-9]+)?:ref:refs/heads/main
+claim_pattern:
+  repository_owner_id: "1979974"
+  job_workflow_ref: aidenharwood/portfolio-games/\.github/workflows/deploy-game\.yaml@refs/heads/main
+
+permissions:
+  contents: write

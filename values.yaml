@@ -1,5 +1,6 @@
 # The games on games.aidenharwood.uk. Each entry gets a card on the portal (lowest `order` first) and is
-# served at games.aidenharwood.uk/<name>/. How to add one: README.md.
+# served at games.aidenharwood.uk/<name>/. A game with a game.yaml in its own repository has its entry here
+# replaced by that file on every deploy, so change it there. How to add one: README.md.
 gamesHost: games.aidenharwood.uk
 portal:
   image: "ghcr.io/aidenharwood/portfolio/games-portal:52822778556-6" # set by CI in portfolio-games on every build; the portal is off until then

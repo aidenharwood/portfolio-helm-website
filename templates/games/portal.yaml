@@ -1,7 +1,7 @@
 {{- /* The portal at gamesHost (aidenharwood/portfolio-games). Its cards come from .Values.games. */ -}}
 {{- $cards := list -}}
 {{- range $name, $game := .Values.games -}}
-{{- $cards = append $cards (dict "name" $name "title" $game.title "tagline" $game.tagline "tags" ($game.tags | default list) "order" ($game.order | default 100)) -}}
+{{- $cards = append $cards (dict "name" $name "title" (required (printf "games.%s.title is missing" $name) $game.title) "tagline" (required (printf "games.%s.tagline is missing" $name) $game.tagline) "tags" ($game.tags | default list) "order" ($game.order | default 100)) -}}
 {{- end -}}
 {{- if .Values.portal.image }}
 apiVersion: v1
