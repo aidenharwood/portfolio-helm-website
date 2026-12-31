@@ -80,6 +80,15 @@ games:
     port: 8080
     user: 101
     image: ghcr.io/aidenharwood/portfolio/glassing:52992996106-5
+  kettles-on:
+    title: Kettle’s On
+    tagline: Run Britain’s power grid, from one bloke on a bike to fusion. The weather is the real grid’s, right now, and half-time is coming.
+    tags: [Idle game, Single player, Live data, Plays on phones]
+    order: 6
+    port: 8080
+    user: 101
+    memory: {request: 16Mi, limit: 64Mi}
+    image: ghcr.io/aidenharwood/portfolio/kettles-on:52993856377-1
 # The Cloudflare Tunnel that brings visitors in. Its credentials are in the cluster's
 # cloudflared-credentials secret, not here. Setup: README.md.
 tunnel:
