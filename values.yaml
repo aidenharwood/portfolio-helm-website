@@ -79,7 +79,7 @@ games:
     order: 6
     port: 8080
     user: 101
-    image: ghcr.io/aidenharwood/portfolio/glassing:52988868616-2
+    image: ghcr.io/aidenharwood/portfolio/glassing:52989822699-3
 # The Cloudflare Tunnel that brings visitors in. Its credentials are in the cluster's
 # cloudflared-credentials secret, not here. Setup: README.md.
 tunnel:
