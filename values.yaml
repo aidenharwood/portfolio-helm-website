@@ -79,7 +79,7 @@ games:
     order: 6
     port: 8080
     user: 101
-    image: ghcr.io/aidenharwood/portfolio/glassing:52994624953-6
+    image: ghcr.io/aidenharwood/portfolio/glassing:52999059988-7
   kettles-on:
     title: Kettle’s On
     tagline: Run Britain’s power grid, from one bloke on a bike to fusion. The weather is the real grid’s, right now, and half-time is coming.
