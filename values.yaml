@@ -97,7 +97,7 @@ games:
     port: 8080
     user: 101
     memory: {request: 16Mi, limit: 64Mi}
-    image: ghcr.io/aidenharwood/portfolio/cones:52993980679-1
+    image: ghcr.io/aidenharwood/portfolio/cones:52998609341-2
 # The Cloudflare Tunnel that brings visitors in. Its credentials are in the cluster's
 # cloudflared-credentials secret, not here. Setup: README.md.
 tunnel:
