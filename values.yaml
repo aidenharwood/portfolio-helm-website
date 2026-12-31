@@ -72,6 +72,14 @@ games:
     memory:
       request: 16Mi
       limit: 64Mi
+  glassing:
+    title: Glassing
+    tagline: Tap a planet to scorch its surface. Build an orbital fleet and come back to see how many worlds it shattered.
+    tags: [Idle, Single player, Plays on phones]
+    order: 6
+    port: 8080
+    user: 101
+    image: ghcr.io/aidenharwood/portfolio/glassing:52988643400-1
 # The Cloudflare Tunnel that brings visitors in. Its credentials are in the cluster's
 # cloudflared-credentials secret, not here. Setup: README.md.
 tunnel:
