@@ -89,6 +89,15 @@ games:
     user: 101
     memory: {request: 16Mi, limit: 64Mi}
     image: ghcr.io/aidenharwood/portfolio/kettles-on:52993856377-1
+  cones:
+    title: Cones
+    tagline: Run a council highways department and never finish any roadworks. It carries on without you.
+    tags: [Idle, Single player, Plays on phones]
+    order: 7
+    port: 8080
+    user: 101
+    memory: {request: 16Mi, limit: 64Mi}
+    image: ghcr.io/aidenharwood/portfolio/cones:52993980679-1
 # The Cloudflare Tunnel that brings visitors in. Its credentials are in the cluster's
 # cloudflared-credentials secret, not here. Setup: README.md.
 tunnel:
