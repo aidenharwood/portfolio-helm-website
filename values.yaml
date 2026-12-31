@@ -43,7 +43,7 @@ games:
     tagline: You’re a snake, and so are your friends. Slip out of your tanks and away before Keith notices you aren’t a draught excluder.
     tags: [Co-op, 1 to 6 players, Voice chat, Plays on phones]
     order: 3
-    image: ghcr.io/aidenharwood/portfolio/nope-rope:52772071151-3 # updated by CI on every build
+    image: ghcr.io/aidenharwood/portfolio/nope-rope:52987423512-4 # updated by CI on every build
     port: 7480
     healthPath: /healthz
     memory:
