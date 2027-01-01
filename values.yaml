@@ -12,7 +12,7 @@ games:
     tagline: A sci-fi MMO in a city built from voxels. Pick up a trade, take on contracts and fight through the floors below New Meridian.
     tags: [MMO, Multiplayer, Runs in your browser]
     order: 1
-    image: ghcr.io/aidenharwood/portfolio/containment:52987423817-365 # updated by CI on every build
+    image: ghcr.io/aidenharwood/portfolio/containment:53173219525-367 # updated by CI on every build
     port: 7420
     hosts: [containment.aidenharwood.uk] # its own address, as well as the path on the portal
     env:
